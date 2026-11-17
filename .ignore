@@ -1,0 +1,3 @@
+# Re-include the kas layers for VSCode quick open / search.
+# .gitignore hides them, but the layer sources are needed for navigation.
+!/layers/

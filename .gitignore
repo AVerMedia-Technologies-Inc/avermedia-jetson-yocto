@@ -1,0 +1,8 @@
+.vscode/*
+!.vscode/settings.json
+.claude
+site.conf
+/stage/
+/release/
+/build/
+/layers/

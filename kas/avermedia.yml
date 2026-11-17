@@ -1,0 +1,100 @@
+# AVerMedia Jetson BSP build for the demo-image-reference image.
+#
+# The upstream commits are the repos/* submodule commits of the
+# tegra-demo-distro commit below. Change them together.
+header:
+  version: 14
+
+build_system: openembedded
+distro: tegrademo-extended
+target:
+  - demo-image-reference
+
+repos:
+  tegra-demo-distro:
+    url: https://github.com/OE4T/tegra-demo-distro.git
+    path: layers/tegra-demo-distro
+    branch: wrynose
+    commit: 0d8797e967ff0494e138e042de515ddd2e07385d
+    layers:
+      layers/meta-tegra-support:
+      layers/meta-demo-ci:
+      layers/meta-tegrademo:
+
+  openembedded-core:
+    url: https://github.com/openembedded/openembedded-core.git
+    path: layers/openembedded-core
+    branch: wrynose
+    commit: ae5a301091f5b0574ea7444aab40b309b6d9f3f2
+    layers:
+      meta:
+
+  # The build tool, not a layer. oe-init-build-env finds it next to
+  # openembedded-core.
+  bitbake:
+    url: https://github.com/openembedded/bitbake.git
+    path: layers/bitbake
+    branch: "2.18"
+    commit: 6e260eb6ab1631607ea414d9ff8ede1155faa5d9
+    layers:
+      .: disabled
+
+  meta-openembedded:
+    url: https://github.com/openembedded/meta-openembedded.git
+    path: layers/meta-openembedded
+    branch: wrynose
+    commit: c734c2cb9713dbd6d50697a9f6c25ebdf3ae589e
+    layers:
+      meta-oe:
+      meta-python:
+      meta-networking:
+      meta-gnome:
+      meta-filesystems:
+
+  meta-tegra:
+    url: https://github.com/OE4T/meta-tegra.git
+    path: layers/meta-tegra
+    branch: wrynose
+    commit: 320cce174fd83402b7d0f9ca31bfc6f2df387d36
+
+  meta-tegra-community:
+    url: https://github.com/OE4T/meta-tegra-community
+    path: layers/meta-tegra-community
+    branch: wrynose
+    commit: a0ab1c5ab001e90eeefef3e4c3cb236d66b69ef9
+
+  meta-virtualization:
+    url: https://git.yoctoproject.org/meta-virtualization
+    path: layers/meta-virtualization
+    branch: wrynose
+    commit: 4a9f704d82a8a5d65aaffa598eeaeb86f1cb5b86
+
+  meta-swupdate:
+    url: https://github.com/sbabic/meta-swupdate.git
+    path: layers/meta-swupdate
+    branch: wrynose
+    commit: 5542c9e8d71b9739e9773dcde4c1e62dbf5b50ae
+
+  meta-avermedia-tegra-bsp:
+    url: git@github.com:AVerMedia-Technologies-Inc/meta-avermedia-tegra-bsp.git
+    tag: AVERMEDIA_YOCTO-R4.1.9.7.2.1.1
+    commit: 6401c110f283ad2432daea2a7bdee52f1dfa85f3
+    path: layers/meta-avermedia-tegra-bsp
+
+local_conf_header:
+  tegrademo: |
+    # tegra-support-sanity replaces bblayers.conf with the distro template.
+    # kas writes bblayers.conf itself.
+    INHERIT:remove = "tegra-support-sanity"
+    EXTRA_IMAGE_FEATURES ?= "allow-empty-password empty-root-password allow-root-login"
+  buildhost: |
+    USER_CLASSES ?= "buildstats"
+    BB_DISKMON_DIRS ??= "\
+        STOPTASKS,${TMPDIR},1G,100K \
+        STOPTASKS,${DL_DIR},1G,100K \
+        STOPTASKS,${SSTATE_DIR},1G,100K \
+        STOPTASKS,/tmp,100M,100K \
+        HALT,${TMPDIR},100M,1K \
+        HALT,${DL_DIR},100M,1K \
+        HALT,${SSTATE_DIR},100M,1K \
+        HALT,/tmp,10M,1K"

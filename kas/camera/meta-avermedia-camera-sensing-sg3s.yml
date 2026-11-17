@@ -1,0 +1,11 @@
+# Sensing SG3S camera module layer. build.sh includes this file when one of
+# its cameras is selected.
+header:
+  version: 14
+
+repos:
+  meta-avermedia-camera-sensing-sg3s:
+    url: git@github.com:AVerMedia-Technologies-Inc/meta-avermedia-camera-sensing-sg3s.git
+    tag: avermedia_sensing_sg3s_yt7.2.1_v1.0.1
+    commit: b03765da5e57876caff1d14df89297d65d098dee
+    path: layers/meta-avermedia-camera-sensing-sg3s

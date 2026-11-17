@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# edk2 patches must keep the CRLF line endings of the edk2 sources.
+meta-avermedia-tegra-bsp/recipes-bsp/uefi/edk2-firmware-tegra/*.patch -text
