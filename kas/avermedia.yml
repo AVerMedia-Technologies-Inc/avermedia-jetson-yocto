@@ -15,7 +15,7 @@ repos:
     url: https://github.com/OE4T/tegra-demo-distro.git
     path: layers/tegra-demo-distro
     branch: wrynose
-    commit: 0d8797e967ff0494e138e042de515ddd2e07385d
+    commit: 114964005e09f3aa4545ff7a09c4763d006659a5
     layers:
       layers/meta-tegra-support:
       layers/meta-demo-ci:
@@ -25,7 +25,7 @@ repos:
     url: https://github.com/openembedded/openembedded-core.git
     path: layers/openembedded-core
     branch: wrynose
-    commit: ae5a301091f5b0574ea7444aab40b309b6d9f3f2
+    commit: 16a03ed6c2db2fa1d7edac4f288a74958a00eb9f
     layers:
       meta:
 
@@ -43,7 +43,7 @@ repos:
     url: https://github.com/openembedded/meta-openembedded.git
     path: layers/meta-openembedded
     branch: wrynose
-    commit: c734c2cb9713dbd6d50697a9f6c25ebdf3ae589e
+    commit: c0fcd7cca3760ef24e087ac4a31b8f357cb204da
     layers:
       meta-oe:
       meta-python:
@@ -55,7 +55,7 @@ repos:
     url: https://github.com/OE4T/meta-tegra.git
     path: layers/meta-tegra
     branch: wrynose
-    commit: 320cce174fd83402b7d0f9ca31bfc6f2df387d36
+    commit: d0d54a8a9620bb1ad3a1d5b53d6e26bb81871689
 
   meta-tegra-community:
     url: https://github.com/OE4T/meta-tegra-community
@@ -67,19 +67,19 @@ repos:
     url: https://git.yoctoproject.org/meta-virtualization
     path: layers/meta-virtualization
     branch: wrynose
-    commit: 4a9f704d82a8a5d65aaffa598eeaeb86f1cb5b86
+    commit: f27e2594ab43f4e596eb8e287e7e446ef4064810
 
   meta-swupdate:
     url: https://github.com/sbabic/meta-swupdate.git
     path: layers/meta-swupdate
     branch: wrynose
-    commit: 5542c9e8d71b9739e9773dcde4c1e62dbf5b50ae
+    commit: 21b7ae9235412bb234b1fef493d5a3eec72a13e2
 
-  meta-avermedia-tegra-bsp:
-    url: git@github.com:AVerMedia-Technologies-Inc/meta-avermedia-tegra-bsp.git
-    tag: AVERMEDIA_YOCTO-R4.1.9.7.2.1.1
-    commit: 6401c110f283ad2432daea2a7bdee52f1dfa85f3
-    path: layers/meta-avermedia-tegra-bsp
+  meta-avermedia-tegra-lite-bsp:
+    url: https://github.com/AVerMedia-Technologies-Inc/meta-avermedia-tegra-lite-bsp.git
+    tag: AVERMEDIA_YOCTO-R4.1.11.7.2.1.0
+    commit: 385bd58aca93ace1d3e705c061e4f26785384f94
+    path: layers/meta-avermedia-tegra-lite-bsp
 
 local_conf_header:
   tegrademo: |

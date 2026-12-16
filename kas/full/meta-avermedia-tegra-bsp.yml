@@ -1,0 +1,12 @@
+# Full BSP layer: the AVerMedia proprietary peripherals, tuning and AVerMedia
+# tools, on top of meta-avermedia-tegra-lite-bsp. build.sh includes this file
+# unless --lite is given. The repository is private.
+header:
+  version: 14
+
+repos:
+  meta-avermedia-tegra-bsp:
+    url: git@github.com:AVerMedia-Technologies-Inc/meta-avermedia-tegra-bsp.git
+    tag: AVERMEDIA_YOCTO-R4.1.11.7.2.1.0
+    commit: e277a06ef02613938d50f090ad6baf6a1633eea4
+    path: layers/meta-avermedia-tegra-bsp

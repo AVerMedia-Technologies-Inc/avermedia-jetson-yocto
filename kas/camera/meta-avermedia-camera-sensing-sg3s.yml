@@ -6,6 +6,6 @@ header:
 repos:
   meta-avermedia-camera-sensing-sg3s:
     url: git@github.com:AVerMedia-Technologies-Inc/meta-avermedia-camera-sensing-sg3s.git
-    tag: avermedia_sensing_sg3s_yt7.2.1_v1.0.1
-    commit: b03765da5e57876caff1d14df89297d65d098dee
+    tag: avermedia_sensing_sg3s_yt7.2.1_v1.0.2
+    commit: fd202afb94036f8f9664cd2658fdfb4ff8384a50
     path: layers/meta-avermedia-camera-sensing-sg3s

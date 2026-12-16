@@ -1,44 +1,118 @@
-# AVerMedia Jetson BSP for OpenEmbedded / Yocto
+# AVerMedia Yocto Image Builder for Jetson Carrier Boards
 
-- AVerMedia release: avermedia_jetson_yocto_yt7.2.1_v1.0.0
+- AVerMedia release: avermedia_jetson_yocto_yt7.2.1_v1.1.0
 - JetPack release: 7.2.1
 
 This repository builds OpenEmbedded / Yocto images for AVerMedia Jetson carrier
 boards. It holds `build.sh`, the build entry point, and the kas configuration
 that pins every layer of the build:
 
-- `meta-avermedia-tegra-bsp` — the BSP layer: carrier board machines, device
-  trees, drivers and target services
-- `meta-avermedia-camera-*` — camera layers for cameras that need an
+- `meta-avermedia-tegra-lite-bsp` — the Lite BSP layer (public): carrier board
+  machines, device trees, drivers and target services for the carrier board
+  bring-up and the public peripherals
+- `meta-avermedia-tegra-bsp` — the Full BSP layer (private), on top of the Lite
+  layer: AVerMedia proprietary peripherals, daughter boards, tools, tuning and
+  more fixes. See
+  [What the Lite BSP and the Full BSP include](#what-the-lite-bsp-and-the-full-bsp-include)
+- `meta-avermedia-camera-*` — camera layers (private) for cameras that need an
   out-of-tree driver, one repository per camera
 - the upstream layers: OE4T `meta-tegra`, `tegra-demo-distro` (the
   `tegrademo-extended` distro and the `demo-image-*` images),
   `openembedded-core`, `meta-openembedded` and others
 
-See the README of `meta-avermedia-tegra-bsp` for the supported carrier boards
-and for the use of the layer in a build of your own.
+See the README of `meta-avermedia-tegra-lite-bsp` for the supported carrier
+boards and for the use of the layers in a build of your own.
 
-## Host requirements
+## What the Lite BSP and the Full BSP include
 
-- A Linux host supported by the Yocto Project release in use (wrynose)
-- kas; this release is tested with kas 5.4
-- SSH access to the AVerMedia repositories on GitHub. kas fetches them with the
-  SSH keys of your host user. With `-k`, add the key to ssh-agent, which
-  `build.sh` forwards into the container
-- github.com in `~/.ssh/known_hosts`. kas cannot answer the host key prompt of
-  a first connection; an SSH clone of this repository adds the entry
+By default `build.sh` builds the Full BSP: the Lite BSP layer and the Full BSP
+layer on top of it. The Full BSP needs access to the private
+`meta-avermedia-tegra-bsp` repository. Without access, the build stops and
+tells you to build the Lite BSP or to [contact AVerMedia][support] for access.
 
-Install the host packages and kas with:
+`--lite` builds with the Lite BSP layer only. `build.sh` then offers only the
+features of the Lite BSP, and the image reports the release with a `_LITE`
+suffix in `/etc/avt_tegra_release`.
 
-```
-./build.sh -i
-```
+### Feature Comparison
 
-`-i` installs the build host packages through apt, generates the required
-locale and installs kas 5 (5.4 or later) with pipx. With `-k` the build runs
-in the kas-container image, and the host only needs kas and Docker or Podman.
+The Lite BSP and the Full BSP support different hardware and functions. This
+table shows the peripherals, daughter boards, cameras and tools that each BSP
+supports.
 
-## Building
+| Feature | Lite BSP | Full BSP |
+|---|---|---|
+| Basic carrier board support and standard peripherals ¹ | Yes | Yes |
+| Cameras of the AVerMedia camera layers ² | — | Yes |
+| Raspberry Pi Camera Module v2 / v3 (Orin NX / Nano carrier boards except D135) | — | Yes |
+| AVerMedia OOB (Out-Of-Band) utility for remote management | — | Yes |
+| D131S / D331 / D333: RS-232 / RS-422 / RS-485 serial ports of the F1R4D daughter board | — | Yes |
+| D333: CAN-FD ports of the F8G7C daughter board | — | Yes |
+| D315: Onboard audio (TLV320AIC3101 codec) | — | Yes |
+| D331: Integrated chassis fan control with Jetson module fan management | — | Yes |
+
+¹ The README of `meta-avermedia-tegra-lite-bsp` lists them.
+
+² A camera layer also needs access to its repository. See
+[Add camera support](#add-camera-support).
+
+### Enhancements
+
+Both BSPs have the functions in this table. The Full BSP makes them more
+reliable, faster or easier to use.
+
+| Enhancement | Lite BSP | Full BSP |
+|---|---|---|
+| RT kernel tuning: lower real-time latency ³ | — | Yes |
+| AGX Thor: Enhanced flashing workflow with automatic reboot | — | Yes |
+| USB Ethernet (RNDIS): the host gets an IP address again after the carrier board reboots | — | Yes |
+| Intel AX210 Wi-Fi / Bluetooth: more reliable boot and Bluetooth start-up | — | Yes |
+| Initrd flash: more reliable flashing of Jetson Orin modules | — | Yes |
+
+³ Both BSPs build the RT kernel (`build.sh -T y`). The Full BSP adds the kernel
+configuration and the scheduler tuning.
+
+## Add camera support
+
+A camera that needs an out-of-tree driver comes in its own camera layer. Each
+camera layer is in a private AVerMedia repository; [contact AVerMedia][support]
+for access. With the Full BSP, `build.sh` offers the cameras of the camera
+layers in `kas/camera/` whose repository you have access to. A camera layer
+without access is not offered, and a non-interactive build that names one of its
+cameras stops with an error.
+
+One build takes at most one camera layer.
+
+A camera layer can also use layers from the camera vendor, for example an SDK.
+They are in `kas/camera/<camera layer>/*.yml`. You get access to them from the
+camera vendor, not from AVerMedia. `build.sh` adds each of these layers that it
+can check out, and builds without the others.
+
+## Prepare the build host
+
+`build.sh` runs kas in one of two ways:
+
+- `-a` runs kas on the host. The host needs the build host packages of the
+  Yocto Project release in use (wrynose) and kas 5.4 or later.
+  `./build.sh -i` installs the host packages through apt, generates the
+  required locale and installs kas with pipx.
+- `-k` runs kas in the kas-container image. The host needs only kas and Docker
+  or Podman.
+
+### Get access to the private layers
+
+kas fetches the Full BSP layer and the camera layers over SSH, and the Lite BSP
+layer over HTTPS:
+
+- Your GitHub account needs access to the AVerMedia repositories, and its SSH
+  key must be on the host.
+- github.com must be in `~/.ssh/known_hosts`. kas cannot answer the host key
+  prompt of a first connection. An SSH clone of this repository adds the entry.
+- With `-k`, the container does not see the keys in `~/.ssh`. Add the key to
+  ssh-agent (`ssh-add`) before you run `build.sh`, and `build.sh` gives the
+  agent to the container.
+
+## Build an image
 
 Run `build.sh` from the top of this repository and answer the prompts:
 
@@ -53,14 +127,16 @@ the module variant and the camera, writes the selections to
 - `-a` runs kas on the host
 - `-k` runs kas in kas-container
 - `-w` writes `build/avermedia.yml` and stops before the build
+- `--lite` builds the Lite BSP
 
 Every prompt has a command line equivalent for unattended builds; run
 `./build.sh -h` for the full list. For example:
 
 ```
-./build.sh -a -m D137 -s 1 -c n
-./build.sh -a -m D317+ETH -s 1 -p 0 -c n
-./build.sh -a -m D331 -s 0 -P d317gm-sensing-sg3s -c n
+./build.sh -a -m D137 -s 1 -p 0 -T n -c n
+./build.sh -a -m D317+ETH -s 1 -P 0 -T n -c n
+./build.sh -a -m D331 -s 0 -f n -q 10 -P d317gm-sensing-sg3s -T n -c n
+./build.sh -a --lite -m D331 -s 0 -q 10 -T n -c n
 ```
 
 To build again with the same selections, or to open a shell with the bitbake
@@ -71,16 +147,7 @@ kas build build/avermedia.yml
 kas shell build/avermedia.yml
 ```
 
-### Camera layers
-
-`build.sh` offers the cameras of the camera layers in `kas/camera/` whose
-repository you have access to. A camera layer without access is not offered,
-and a non-interactive build that names one of its cameras stops with an error.
-Contact AVerMedia for access to a camera layer repository.
-
-One build takes at most one camera layer.
-
-### Per-host settings
+### Set the memory, cores and cache directories of your host
 
 A build takes much memory and many cores on the host machine. Put an untracked
 `site.conf` in the top of this repository, and `build.sh` links it into the
@@ -98,7 +165,7 @@ PARALLEL_MAKE = "-j 14"
 With `-k` the directory of `site.conf` is mounted into the container under the
 same path, so the paths it gives must be in that directory.
 
-## Releases and branches
+## Versions and branches
 
 Every release is tagged, and the tag name is the version in
 `- AVerMedia release:` above. The kas configuration of a release pins each
@@ -115,3 +182,5 @@ What changed in each release is in `RELEASE_NOTES.md`.
 All files in this repository are MIT licensed. The MIT text is in
 `COPYING.MIT`. The layers that the kas configuration checks out have their own
 licenses; see each layer.
+
+[support]: https://professional.avermedia.com/support/technical-support

@@ -1,5 +1,22 @@
 # Release notes
 
+## avermedia_jetson_yocto_yt7.2.1_v1.1.0 (2026-12-16)
+- The BSP is split into the Lite BSP layer `meta-avermedia-tegra-lite-bsp`
+  (public) and the Full BSP layer `meta-avermedia-tegra-bsp` (private), at
+  AVERMEDIA_YOCTO-R4.1.11.7.2.1.0. `kas/avermedia.yml` pins the Lite layer, and
+  `kas/full/meta-avermedia-tegra-bsp.yml` pins the Full layer
+- `build.sh` builds the Full BSP by default. Without access to the Full BSP
+  layer it stops and tells you to build with `--lite` or to ask AVerMedia for
+  access. `--lite` builds the Lite BSP. `README.md` compares the features
+  and enhancements of the Lite and the Full BSP
+- `meta-avermedia-tegra-bsp` moves to AVERMEDIA_YOCTO-R4.1.11.7.2.1.0, synced
+  from AVerMedia JetPack R4.1.11.7.2.1
+- `tegra-demo-distro` pin moves from wrynose 0d8797e to 1149640, and the
+  upstream layers to its `repos/*` commits (meta-tegra d0d54a8). Upstream
+  changes:
+  - Kernel: fix CVE-2026-98432 in IPv4
+  - OE-Core: security fixes, among them OpenSSH, curl, GnuPG, GLib and BlueZ
+
 ## avermedia_jetson_yocto_yt7.2.1_v1.0.0 (2026-11-18)
 - First release of `avermedia-jetson-yocto`. It holds `build.sh` and the kas
   configuration that pins each layer of the build. Before this release,
