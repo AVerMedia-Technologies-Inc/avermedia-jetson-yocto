@@ -1,6 +1,6 @@
 # AVerMedia Yocto Image Builder for Jetson Carrier Boards
 
-- AVerMedia release: avermedia_jetson_yocto_yt7.2.1_v1.1.0
+- AVerMedia release: avermedia_jetson_yocto_yt7.2.1_v1.1.1
 - JetPack release: 7.2.1
 
 This repository builds OpenEmbedded / Yocto images for AVerMedia Jetson carrier
@@ -65,7 +65,7 @@ reliable, faster or easier to use.
 |---|---|---|
 | RT kernel tuning: lower real-time latency ³ | — | Yes |
 | AGX Thor: Enhanced flashing workflow with automatic reboot | — | Yes |
-| USB Ethernet (RNDIS): the host gets an IP address again after the carrier board reboots | — | Yes |
+| USB Ethernet (RNDIS): the host keeps the same network interface after each reboot | — | Yes |
 | Intel AX210 Wi-Fi / Bluetooth: more reliable boot and Bluetooth start-up | — | Yes |
 | Initrd flash: more reliable flashing of Jetson Orin modules | — | Yes |
 
@@ -90,27 +90,34 @@ can check out, and builds without the others.
 
 ## Prepare the build host
 
-`build.sh` runs kas in one of two ways:
+`build.sh` builds in one of two ways:
 
 - `-a` runs kas on the host. The host needs the build host packages of the
   Yocto Project release in use (wrynose) and kas 5.4 or later.
   `./build.sh -i` installs the host packages through apt, generates the
   required locale and installs kas with pipx.
-- `-k` runs kas in the kas-container image. The host needs only kas and Docker
-  or Podman.
+- `-k` runs the build in the kas-container image. The host needs kas 5.4 or
+  later, git, an SSH client and Docker or Podman. Install kas with
+  `pipx install 'kas>=5.4,<6'`, or with `./build.sh -i`, which also installs
+  the host packages of `-a`.
 
 ### Get access to the private layers
 
-kas fetches the Full BSP layer and the camera layers over SSH, and the Lite BSP
-layer over HTTPS:
+The Full BSP layer and the camera layers are private. kas fetches them over
+SSH on the host, also with `-k`, so your GitHub account needs access to them,
+and its SSH key must be on the host. At the first connection, `build.sh` asks
+you to accept the GitHub host key. An unattended build, such as a CI job,
+cannot answer this prompt. Run `ssh -T git@github.com` one time as the build
+user before.
 
-- Your GitHub account needs access to the AVerMedia repositories, and its SSH
-  key must be on the host.
-- github.com must be in `~/.ssh/known_hosts`. kas cannot answer the host key
-  prompt of a first connection. An SSH clone of this repository adds the entry.
-- With `-k`, the container does not see the keys in `~/.ssh`. Add the key to
-  ssh-agent (`ssh-add`) before you run `build.sh`, and `build.sh` gives the
-  agent to the container.
+If your network blocks SSH on port 22, add to `~/.ssh/config`:
+
+```
+Host github.com
+  HostName ssh.github.com
+  Port 443
+  User git
+```
 
 ## Build an image
 

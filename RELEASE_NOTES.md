@@ -1,5 +1,14 @@
 # Release notes
 
+## avermedia_jetson_yocto_yt7.2.1_v1.1.1 (2026-12-16)
+- Fetch the private layers with `-k`: kas-container does not have the GitHub
+  host key, so it cannot fetch them. `build.sh` now checks out all layers on
+  the host with the SSH keys and settings of the host, and kas-container only
+  builds
+- Accept the GitHub host key before kas connects: kas cannot answer the host
+  key prompt of a first SSH connection. At the first SSH connection,
+  `build.sh` asks you to accept the host key
+
 ## avermedia_jetson_yocto_yt7.2.1_v1.1.0 (2026-12-16)
 - The BSP is split into the Lite BSP layer `meta-avermedia-tegra-lite-bsp`
   (public) and the Full BSP layer `meta-avermedia-tegra-bsp` (private), at

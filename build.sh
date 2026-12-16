@@ -104,7 +104,7 @@ function kas_chain() {
 # commit, then reads the carrier boards.
 function checkout_layers() {
     echo ">> Checking out the layer repositories..."
-    "${KAS_CMD[@]}" checkout "$(kas_chain "${KAS_BASE}")" || return 1
+    kas checkout "$(kas_chain "${KAS_BASE}")" || return 1
 
     if ! load_projects; then
         echo -e "${COLOR_RED}Error: no settings/ projects found in ${LAYER_CONF}${COLOR_NONE}"
@@ -120,9 +120,13 @@ function checkout_full_layer() {
     # A Full layer that is a directory of this tree needs no checkout.
     [ -d "${WORK_DIR}/${FULL_LAYER}" ] && return 0
 
+    # Lets the user accept the GitHub host key before kas connects over SSH.
+    echo ">> Checking the SSH connection to GitHub..."
+    ssh -T git@github.com
+
     local log
     log=$(mktemp)
-    if ! "${KAS_CMD[@]}" checkout "$(kas_chain "${KAS_BASE}" "${KAS_FULL}")" > "$log" 2>&1; then
+    if ! kas checkout "$(kas_chain "${KAS_BASE}" "${KAS_FULL}")" > "$log" 2>&1; then
         grep -m1 'ERROR' "$log"
         rm -f "$log"
         echo -e "${COLOR_RED}Error: the Full BSP layer (${FULL_LAYER}) cannot be checked out (no access?).${COLOR_NONE}"
@@ -154,7 +158,7 @@ function checkout_camera_layers() {
         fi
 
         log=$(mktemp)
-        if "${KAS_CMD[@]}" checkout "$(kas_chain "${KAS_BASE}" "$file")" > "$log" 2>&1; then
+        if kas checkout "$(kas_chain "${KAS_BASE}" "$file")" > "$log" 2>&1; then
             CAMERA_LAYERS+=("$layer")
         else
             echo -e "${COLOR_YELLOW}[Notice] ${layer} is not offered: its repository cannot be checked out (no access?).${COLOR_NONE}"
@@ -386,7 +390,7 @@ function checkout_camera_layer_extras() {
         [ -f "$file" ] || continue
 
         log=$(mktemp)
-        if "${KAS_CMD[@]}" checkout "$(kas_chain "${KAS_BASE}" "$file")" > "$log" 2>&1; then
+        if kas checkout "$(kas_chain "${KAS_BASE}" "$file")" > "$log" 2>&1; then
             camera_layer_extras+=("$file")
         else
             echo -e "${COLOR_YELLOW}[Notice] $(basename "$file" .yml) is skipped: its repository cannot be checked out (no access?).${COLOR_NONE}"
@@ -851,11 +855,10 @@ while getopts "$option_format" opt; do
     esac
 done
 
-# -k runs kas in kas-container; -a, and -w without -k, run kas on the host.
+# KAS_CMD builds the image: kas-container with -k, kas on the host otherwise.
+# The layer checkout always runs kas on the host.
 if $DO_KAS_BUILD_AVT; then
     KAS_CMD=(kas-container)
-    # The AVerMedia layer repos are fetched over SSH with the host's keys.
-    [ -n "${SSH_AUTH_SOCK:-}" ] && KAS_CMD+=(--ssh-agent)
     # site.conf holds absolute host paths and is reached through a symlink, so
     # its directory is mounted under the very same path.
     if [ -n "${SITE_CONF}" ]; then
