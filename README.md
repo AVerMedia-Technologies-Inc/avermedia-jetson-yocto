@@ -1,6 +1,6 @@
 # AVerMedia Yocto Image Builder for Jetson Carrier Boards
 
-- AVerMedia release: avermedia_jetson_yocto_yt7.2.1_v1.1.1
+- AVerMedia release: avermedia_jetson_yocto_yt7.2.1_v1.1.2
 - JetPack release: 7.2.1
 
 This repository builds OpenEmbedded / Yocto images for AVerMedia Jetson carrier
@@ -22,6 +22,20 @@ that pins every layer of the build:
 
 See the README of `meta-avermedia-tegra-lite-bsp` for the supported carrier
 boards and for the use of the layers in a build of your own.
+
+## Layers
+
+This table shows the layers of this release. The AVerMedia layers are pinned
+to a release tag. The upstream layers are pinned to the commits that
+`tegra-demo-distro` uses.
+
+| Layer | Release tag | Access | Description |
+|---|---|---|---|
+| meta-avermedia-tegra-lite-bsp | AVERMEDIA_YOCTO-R4.1.11.7.2.1.0 | Public | Lite BSP layer |
+| meta-avermedia-tegra-bsp | AVERMEDIA_YOCTO-R4.1.11.7.2.1.0 | Private | Full BSP layer |
+| meta-avermedia-camera-sensing-sg3s | avermedia_sensing_sg3s_yt7.2.1_v1.0.2 | Private | Sensing SG3S camera layer |
+| tegra-demo-distro | — | Public | OE4T reference distro and `demo-image-*` images |
+| meta-tegra | — | Public | OE4T BSP layer, L4T R39.2.1 / JetPack 7.2.1 |
 
 ## What the Lite BSP and the Full BSP include
 
@@ -131,9 +145,14 @@ The script checks out the layers into `layers/`, asks for the carrier board,
 the module variant and the camera, writes the selections to
 `build/avermedia.yml` and builds the image in `build/`.
 
+The default image is `demo-image-reference` of `tegra-demo-distro`. It is a
+reference image for evaluation and test, with test tools for CUDA, TensorRT,
+VPI, multimedia and cameras. The distro is `tegrademo-extended`.
+
 - `-a` runs kas on the host
 - `-k` runs kas in kas-container
 - `-w` writes `build/avermedia.yml` and stops before the build
+- `-t IMAGE` builds a different image recipe
 - `--lite` builds the Lite BSP
 
 Every prompt has a command line equivalent for unattended builds; run
@@ -180,7 +199,8 @@ layer to a tagged commit, and the `tag:` lines give the release of each
 AVerMedia layer.
 
 - `main` carries the latest JetPack line
-- `JP<x.y>` branches carry maintenance releases for an earlier JetPack line
+- `JP<version>` branches, for example `JP7.2.1`, carry maintenance releases
+  for an earlier JetPack release
 
 What changed in each release is in `RELEASE_NOTES.md`.
 

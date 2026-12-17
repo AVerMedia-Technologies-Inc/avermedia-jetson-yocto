@@ -1,5 +1,13 @@
 # Release notes
 
+## avermedia_jetson_yocto_yt7.2.1_v1.1.2 (2026-12-17)
+- `README.md` lists the layers of the release. For each AVerMedia layer, it
+  gives the release tag that the kas configuration pins
+- `README.md` gives the default image, `demo-image-reference`, and the
+  `-t IMAGE` option of `build.sh`
+- Maintenance branches have the full JetPack release in their name, for
+  example `JP7.2.1`
+
 ## avermedia_jetson_yocto_yt7.2.1_v1.1.1 (2026-12-16)
 - Fetch the private layers with `-k`: kas-container does not have the GitHub
   host key, so it cannot fetch them. `build.sh` now checks out all layers on
